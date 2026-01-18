@@ -674,7 +674,12 @@
             const html = filteredContacts.map(contact => `
                 <div class="contact-item">
                     <div class="contact-header">
-                        <div class="contact-username">@${contact.username}</div>
+                        <div class="contact-username">
+                            <a href="https://instagram.com/${contact.username.replace('@', '')}" target="_blank" style="color: #667eea; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
+                                @${contact.username} 
+                                <span style="font-size: 14px;">🔗</span>
+                            </a>
+                        </div>
                         <div class="contact-status status-${contact.status}">
                             ${getStatusLabel(contact.status)}
                         </div>
@@ -684,6 +689,7 @@
                     ${contact.followupDate ? `<div class="contact-details">📅 Follow-up: ${formatDate(contact.followupDate)}</div>` : ''}
                     <div class="contact-details">🕐 Hinzugefügt: ${formatDate(contact.createdAt)}</div>
                     <div class="contact-actions">
+                        <button class="btn-small" onclick="openIGProfile('${contact.username}')">📱 IG Profil öffnen</button>
                         <button class="btn-small" onclick="editContact(${contact.id})">✏️ Bearbeiten</button>
                         <button class="btn-small copy-btn" onclick="copyUsername('${contact.username}')">📋 Username kopieren</button>
                         <button class="btn-small btn-danger" onclick="deleteContact(${contact.id})">🗑️ Löschen</button>
@@ -759,13 +765,17 @@
                 return `
                     <div class="reminder-item ${isOverdue ? 'overdue' : ''}">
                         <div style="font-weight:700;margin-bottom:5px;">
-                            ${isOverdue ? '⚠️' : '📅'} @${contact.username}
+                            ${isOverdue ? '⚠️' : '📅'} 
+                            <a href="https://instagram.com/${contact.username.replace('@', '')}" target="_blank" style="color: #333; text-decoration: none;">
+                                @${contact.username}
+                            </a>
                         </div>
                         <div style="font-size:13px;color:#666;">
                             Follow-up: ${formatDate(contact.followupDate)}
                             ${isOverdue ? '<strong style="color:#dc3545;"> (ÜBERFÄLLIG)</strong>' : ''}
                         </div>
                         ${contact.notes ? `<div style="font-size:12px;color:#666;margin-top:5px;">💭 ${contact.notes}</div>` : ''}
+                        <button class="btn-small" style="margin-top:10px;" onclick="openIGProfile('${contact.username}')">📱 IG Profil öffnen</button>
                     </div>
                 `;
             }).join('');
@@ -803,6 +813,13 @@
         function copyUsername(username) {
             navigator.clipboard.writeText(username);
             alert('✅ Username kopiert: ' + username);
+        }
+
+        function openIGProfile(username) {
+            // Entferne @ falls vorhanden
+            const cleanUsername = username.replace('@', '');
+            // Öffne Instagram Profil in neuem Tab
+            window.open('https://instagram.com/' + cleanUsername, '_blank');
         }
 
         function saveContacts() {
